@@ -94,7 +94,10 @@ function makeExpert(spec,index){
  return ['중첩 함수',title,grid.map(r=>r.join('')),[0,0,0],hint,route];
 }
 expertSpecs.forEach((spec,i)=>data.push(makeExpert(spec,i)));
+const advancedStages=[{"row": ["중첩 함수", "두 층의 지그재그", ["0BC......", "..CBA....", "....ABC..", "......CBA", "........A"], [0, 0, 0], "두 칸의 계단과 방향 전환을 P1으로 묶고, P2에서 반복하세요.", "JBJBRFBLJBJBRFBLJBJBRFBLJBJBRFBL"], "answer": {"M": ["P2", "P2"], "P1": ["J", "B", "J", "B", "R", "F", "B", "L"], "P2": ["P1", "P1"]}}, {"row": ["중첩 함수", "굽이치는 계단", ["0BCB", "CBAB", "CBAB", "ABCB", "A..."], [0, 0, 0], "서로 반대 방향으로 걷는 계단을 큰 함수 안에 연결하세요.", "JBJBJBRFBRJBJBJBLFBLJBJBJBRFBRJBJBJBLFBL"], "answer": {"M": ["P2", "P2"], "P1": ["J", "B", "J", "B", "J", "B"], "P2": ["P1", "R", "F", "B", "R", "P1", "L", "F", "B", "L"]}}, {"row": ["중첩 함수", "세 층의 대각선 탑", ["0BBC.........", "...DCCB......", "......ABBC...", ".........DCCB", "............A"], [0, 0, 0], "전진과 점프를 구별하세요. 모퉁이의 점프까지 작은 함수에 담아 보세요.", "JBFBJBRJBLJBFBJBRJBLJBFBJBRJBLJBFBJBRJBL"], "answer": {"M": ["P2", "P2"], "P1": ["J", "B", "F", "B", "J", "B", "R", "J", "B", "L"], "P2": ["P1", "P1"]}}, {"row": ["중첩 함수", "최종 도전 · 빛의 궁전", ["0BCCD", "BAABC", "CDCCB", "DCCBA", "C...."], [0, 0, 0], "세 층의 긴 계단과 연결 계단을 구분하고, 두 함수를 중첩해 궁전을 밝히세요.", "JBJBFBJBRJBRJBJBFBJBLJBLJBJBFBJBRJBRJBJBFBJBLJBL"], "answer": {"M": ["P2", "P2"], "P1": ["J", "B", "J", "B", "F", "B", "J", "B"], "P2": ["P1", "R", "J", "B", "R", "P1", "L", "J", "B", "L"]}}];
+advancedStages.forEach((stage,i)=>data[16+i]=stage.row);
 const limits=data.map((row,i)=>i<12?{M:row[5].length,P1:row[5].length,P2:row[5].length,total:row[5].length}: {M:2,P1:expertSpecs[i-12][1].length,P2:4+expertSpecs[i-12][2].length,total:6+expertSpecs[i-12][1].length+expertSpecs[i-12][2].length});
+advancedStages.forEach((stage,i)=>{const a=stage.answer;limits[16+i]={M:2,P1:a.P1.length,P2:a.P2.length,total:2+a.P1.length+a.P2.length};});
 let soundOn=true,audioContext=null,lastErrorSound=0;
 try{soundOn=localStorage.getItem('lb-sound-v1')!=='off';}catch(e){}
 function renderSound(){$('soundToggle').textContent=soundOn?'🔊 소리 켜짐':'🔇 소리 꺼짐';$('soundToggle').setAttribute('aria-pressed',String(soundOn));}
@@ -108,7 +111,7 @@ let attempts={};
 try{const stored=JSON.parse(localStorage.getItem('lb-attempts-v1')||'{}');if(stored&&typeof stored==='object'&&!Array.isArray(stored))for(let i=0;i<data.length;i++)if(Number.isSafeInteger(stored[i])&&stored[i]>=0)attempts[i]=stored[i];}catch(e){}
 function refreshAttempts(){const count=attempts[level]||0;$('attemptCount').textContent=`이 단계 도전 ${count}회${count<5?` · ${5-count}회 더 도전하면 정답 공개`:''}`;$('showAnswer').hidden=count<5;}
 function countAttempt(){attempts[level]=(attempts[level]||0)+1;try{localStorage.setItem('lb-attempts-v1',JSON.stringify(attempts));}catch(e){}refreshAttempts();}
-function solutionFor(n){if(n<12)return {M:[...data[n][5]],P1:[],P2:[]};const spec=expertSpecs[n-12];return {M:['P2','P2'],P1:[...spec[1]],P2:['P1',...spec[2],'R','P1','R']};}
+function solutionFor(n){if(n>=16)return JSON.parse(JSON.stringify(advancedStages[n-16].answer));if(n<12)return {M:[...data[n][5]],P1:[],P2:[]};const spec=expertSpecs[n-12];return {M:['P2','P2'],P1:[...spec[1]],P2:['P1',...spec[2],'R','P1','R']};}
 $('showAnswer').onclick=()=>{if((attempts[level]||0)<5||running)return;const answer=solutionFor(level),root=$('answerContent');root.replaceChildren();$('answerTitle').textContent=`${level+1}단계 정답 예시`;for(const a of ['M','P1','P2']){if(!answer[a].length)continue;const heading=document.createElement('h3');heading.textContent=a==='M'?'메인 프로그램':a+' · 함수 '+a.slice(1);const line=document.createElement('p');line.className='answer-sequence';line.textContent=answer[a].map(k=>k==='P1'||k==='P2'?k:commands[k][1]).join(' → ');root.append(heading,line);}$('answerDialog').showModal();};
 $('answerClose').onclick=()=>$('answerDialog').close();
 $('answerDialog').addEventListener('close',()=>$('showAnswer').focus());
